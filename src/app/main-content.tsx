@@ -12,7 +12,7 @@ import { ChatInterface } from "@/components/chat/ChatInterface";
 import { FileTree } from "@/components/editor/FileTree";
 import { CodeEditor } from "@/components/editor/CodeEditor";
 import { PreviewFrame } from "@/components/preview/PreviewFrame";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HeaderActions } from "@/components/HeaderActions";
 
 interface MainContentProps {
@@ -57,57 +57,57 @@ export function MainContent({ user, project }: MainContentProps) {
 
             {/* Right Panel - Preview/Code */}
             <ResizablePanel defaultSize={65}>
-              <div className="h-full flex flex-col bg-white">
+              <Tabs
+                value={activeView}
+                onValueChange={(v) => setActiveView(v as "preview" | "code")}
+                className="h-full flex flex-col gap-0 bg-white"
+              >
                 {/* Top Bar */}
-                <div className="h-14 border-b border-neutral-200/60 px-6 flex items-center justify-between bg-neutral-50/50">
-                  <Tabs
-                    value={activeView}
-                    onValueChange={(v) =>
-                      setActiveView(v as "preview" | "code")
-                    }
-                  >
-                    <TabsList className="bg-white/60 border border-neutral-200/60 p-0.5 h-9 shadow-sm">
-                      <TabsTrigger value="preview" className="data-[state=active]:bg-white data-[state=active]:text-neutral-900 data-[state=active]:shadow-sm text-neutral-600 px-4 py-1.5 text-sm font-medium transition-all">Preview</TabsTrigger>
-                      <TabsTrigger value="code" className="data-[state=active]:bg-white data-[state=active]:text-neutral-900 data-[state=active]:shadow-sm text-neutral-600 px-4 py-1.5 text-sm font-medium transition-all">Code</TabsTrigger>
-                    </TabsList>
-                  </Tabs>
+                <div className="h-14 shrink-0 border-b border-neutral-200/60 px-6 flex items-center justify-between bg-neutral-50/50">
+                  <TabsList className="bg-white/60 border border-neutral-200/60 p-0.5 h-9 shadow-sm">
+                    <TabsTrigger value="preview" className="data-[state=active]:bg-white data-[state=active]:text-neutral-900 data-[state=active]:shadow-sm text-neutral-600 hover:text-neutral-900 data-[state=inactive]:hover:bg-white/60 px-4 py-1.5 text-sm font-medium transition-all">Preview</TabsTrigger>
+                    <TabsTrigger value="code" className="data-[state=active]:bg-white data-[state=active]:text-neutral-900 data-[state=active]:shadow-sm text-neutral-600 hover:text-neutral-900 data-[state=inactive]:hover:bg-white/60 px-4 py-1.5 text-sm font-medium transition-all">Code</TabsTrigger>
+                  </TabsList>
                   <HeaderActions user={user} projectId={project?.id} />
                 </div>
 
-                {/* Content Area */}
-                <div className="flex-1 overflow-hidden bg-neutral-50">
-                  {activeView === "preview" ? (
-                    <div className="h-full bg-white">
-                      <PreviewFrame />
-                    </div>
-                  ) : (
-                    <ResizablePanelGroup
-                      direction="horizontal"
-                      className="h-full"
-                    >
-                      {/* File Tree */}
-                      <ResizablePanel
-                        defaultSize={30}
-                        minSize={20}
-                        maxSize={50}
-                      >
-                        <div className="h-full bg-neutral-50 border-r border-neutral-200">
-                          <FileTree />
-                        </div>
-                      </ResizablePanel>
+                {/* Content Area
+                    Both panels are force-mounted and toggled with `hidden` so that
+                    switching tabs never tears down the preview iframe or the Monaco
+                    editor. Re-mounting them made a click look like it did nothing
+                    while the preview re-compiled / the editor re-initialized. */}
+                <TabsContent
+                  value="preview"
+                  forceMount
+                  className="flex-1 min-h-0 overflow-hidden bg-white data-[state=inactive]:hidden"
+                >
+                  <PreviewFrame />
+                </TabsContent>
 
-                      <ResizableHandle className="w-[1px] bg-neutral-200 hover:bg-neutral-300 transition-colors" />
+                <TabsContent
+                  value="code"
+                  forceMount
+                  className="flex-1 min-h-0 overflow-hidden bg-neutral-50 data-[state=inactive]:hidden"
+                >
+                  <ResizablePanelGroup direction="horizontal" className="h-full">
+                    {/* File Tree */}
+                    <ResizablePanel defaultSize={30} minSize={20} maxSize={50}>
+                      <div className="h-full bg-neutral-50 border-r border-neutral-200">
+                        <FileTree />
+                      </div>
+                    </ResizablePanel>
 
-                      {/* Code Editor */}
-                      <ResizablePanel defaultSize={70}>
-                        <div className="h-full bg-white">
-                          <CodeEditor />
-                        </div>
-                      </ResizablePanel>
-                    </ResizablePanelGroup>
-                  )}
-                </div>
-              </div>
+                    <ResizableHandle className="w-[1px] bg-neutral-200 hover:bg-neutral-300 transition-colors" />
+
+                    {/* Code Editor */}
+                    <ResizablePanel defaultSize={70}>
+                      <div className="h-full bg-white">
+                        <CodeEditor />
+                      </div>
+                    </ResizablePanel>
+                  </ResizablePanelGroup>
+                </TabsContent>
+              </Tabs>
             </ResizablePanel>
           </ResizablePanelGroup>
         </div>
